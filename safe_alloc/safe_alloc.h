@@ -22,6 +22,8 @@ void* my_malloc(size_t size);
 
 void* my_calloc(size_t number, size_t size);
 
+void* my_realloc(void* pointer, size_t size);
+
 void my_free(void *ptr);
 
 void check_leaks();
@@ -60,6 +62,42 @@ void* my_calloc(size_t number, size_t size) {
         } else memory_insufficient = true;
     }
     return ptr;
+}
+
+void* my_realloc(void* pointer, size_t size) { // Chat-GPT
+    if (pointer == NULL) {
+        return my_malloc(size);
+    }
+    if (size == 0) {
+        my_free(pointer);
+        return NULL;
+    }
+
+    Alloc *curr = alloc_list;
+    while (curr) {
+        if (curr->ptr == pointer) {
+            break;
+        }
+        curr = curr->next;
+    }
+
+    if (!curr) {
+        // Pointeur inconnu -> comportement indéfini, on peut ignorer ou log
+        LOG("(ALLOC SCAN) Warning: realloc on unknown pointer %p\n", pointer);
+        return realloc(pointer, size); // fallback standard
+    }
+
+    void *new_ptr = realloc(pointer, size);
+    if (!new_ptr) {
+        // realloc a échoué, l'ancien bloc est toujours valide
+        return NULL;
+    }
+
+    LOG("(ALLOC SCAN) %p: %zu -> %zu\n", pointer, curr->size, size);
+    curr->ptr = new_ptr;
+    curr->size = size;
+
+    return new_ptr;
 }
 
 void my_free(void *ptr) {

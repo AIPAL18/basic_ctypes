@@ -15,11 +15,21 @@ int main(void)
 {
     Myq* q = queue_new();
     queue_init(q);
-    
-    dll_adjoin_value(q->item_list, 2);
-    dll_adjoin_value(q->item_list, 3);
 
-    printf("%p\n", (void*)q->item_list);
+    queue_append(q, 1);
+    queue_append(q, 2);
+    queue_append(q, 3);
+
+    printf("Values:\n");
+    queue_display(q);
+    
+    int ma_valeur = queue_pop(q);
+
+    
+    printf("\nma_valeur: %d\n", ma_valeur);
+
+    printf("\nValues:\n");
+    queue_display(q);
     
     queue_free(q);
 

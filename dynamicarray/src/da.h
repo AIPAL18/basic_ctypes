@@ -19,6 +19,11 @@ Dynamic ordered array.
 #define DA_REALLOC realloc
 #endif /* DA_REALLOC */
 
+#ifndef DA_CALLOC
+#include <stdlib.h>
+#define DA_CALLOC calloc
+#endif /* DA_MALLOC */
+
 #ifndef DA_FREE
 #include <stdlib.h>
 #define DA_FREE free
@@ -28,6 +33,11 @@ Dynamic ordered array.
 #include <stdio.h>
 #define DA_PRINT printf
 #endif /* DA_PRINT */
+
+#ifndef DA_FREE_VALUE
+// Define it if values need to be freed
+#define DA_FREE_VALUE(value) ((void)0)
+#endif /* DA_FREE_VALUE */
 
 #ifndef DA_INIT_CAP
 #define DA_INIT_CAP 256
@@ -47,8 +57,14 @@ Dynamic ordered array.
 #define da_new() \
     {0}
 
-#define da_init(da) /* don't need to do anything*/ \
-    (void)(da)
+#define da_init(da) \
+    do { \
+        DA_ASSERT((da) == NULL); \
+        (da) = DA_CALLOC(1, sizeof(typeof(*(da)))); \
+        DA_ASSERT((da) != NULL && "Buy more RAM lol"); /* Tsoding */ \
+        (da)->count = 0; \
+        (da)->capacity = 0; \
+    } while(0)
 
 /*-----------------------------------------------------------------------------
         memory related
@@ -75,23 +91,32 @@ Dynamic ordered array.
         (da)->count = (new_size); \
     } while (0)
 
-#define da_free(da) \
-    DA_FREE((da)->items)
-
 // memory unsafe
-#define da_free_recursive(da)
+#define da_free(da) \
+    do { \
+        if ((da) == NULL) break; \
+        while ((da)->count-- > 0) { \
+            DA_FREE_VALUE((da)->items[(da)->count]); \
+        } \
+        DA_FREE((da)->items); \
+        DA_FREE((da)); \
+    } while(0)
 
 /*-----------------------------------------------------------------------------
         access
 -----------------------------------------------------------------------------*/
 
 // get the last element
-#define da_get_last(da) \
+#define da_last(da) \
     (da)->items[(DA_ASSERT((da)->count > 0), (da)->count-1)]
 
 // get the i-th element
 #define da_get(da, i) \
     (da)->items[(DA_ASSERT(i >= 0 && (size_t)i < (da)->count), i)]
+
+// return true if da is empty
+#define da_empty(da) \
+    ((da)->count == 0)
 
 /*-----------------------------------------------------------------------------
         editing
@@ -139,31 +164,37 @@ Dynamic ordered array.
     da_remove(da, i)
 
 /*-----------------------------------------------------------------------------
-        iteration
+        loop
 -----------------------------------------------------------------------------*/
 
-#define da_foreach(item_type, it, da) \
-    for (item_type *it = (da)->items; it < (da)->items + (da)->count; ++it)
+#define da_foreach(da, item_type, item_name) \
+    for (item_type *item_name = (da)->items; item_name < (da)->items + (da)->count; ++item_name)
+
+#define da_foreach_auto(da, item_name) \
+    for (typeof((da)->items) item_name = (da)->items; item_name < (da)->items + (da)->count; ++item_name)
 
 /*-----------------------------------------------------------------------------
         display
 -----------------------------------------------------------------------------*/
 
 // display 1D dynamic array
-#define da_display(item_type, format, da) \
+#define da_display(da, item_type, format) \
     do { \
         if ((da)->count == 0) DA_PRINT("[]"); \
         else { \
         DA_PRINT("["); \
-        da_foreach(item_type, item, da) { \
+        da_foreach(da, item_type, item) { \
             DA_PRINT(format, *item);\
             DA_PRINT(", "); \
         } \
         DA_PRINT("]\n"); \
     } } while(0)
 
-
 #endif // DA_H_
+
+/*
+TODO: rendre l'API conforme (da_display, types en paramètre, etc.)
+*/
 
 /*
 FROM https://github.com/tsoding/nob.h

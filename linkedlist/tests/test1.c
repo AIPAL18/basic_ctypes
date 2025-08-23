@@ -23,25 +23,36 @@ int main(void)
     Mydll *dll = dll_new(); 
     dll_init(dll);
 
-    dll_adjoin_value(dll, -1);
-    dll_adjoin_value(dll, 0);
+    dll_adjoin(dll, -2);
+    dll_adjoin(dll, -1);
+    dll = dll->next;
+    dll_adjoin(dll, 0);
     dll = dll->next;
 
-    dll_append_value(dll, 1);
-    dll_append_value(dll, 2);
+    dll_append(dll, 1);
+    dll_append(dll, 2);
 
-    printf("Prev:\n");
-    dll_foreach_prev(dll, current) {
-        printf("%d\n", *(current->value));
-    }
+    // printf("Prev:\n");
+    // dll_foreach_prev(dll, current) {
+    //     printf("%d\n", *(current->value));
+    // }
 
-    printf("\nNext:\n");
-    dll_foreach_next(dll, current) {
-        printf("%d\n", *(current->value));
-    }
+    // printf("\nNext:\n");
+    // dll_foreach_next(dll, current) {
+    //     printf("%d\n", *(current->value));
+    // }
     
+    printf("All:\n");
+    dll_foreach_unordered(dll, current) {
+        printf("%d\n", *(current->value));
+    }
+
+    int v = dll_pop(dll);
+
+    printf("\nv = %d\n", v);
+
     printf("\nAll:\n");
-    dll_foreach_all(dll, current) {
+    dll_foreach_unordered(dll, current) {
         printf("%d\n", *(current->value));
     }
 

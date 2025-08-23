@@ -29,16 +29,27 @@ Dynamic queue.
 #define QUEUE_PRINT printf
 #endif /* QUEUE_PRINT */
 
+#ifndef QUEUE_PRINT_VALUE
+#define QUEUE_PRINT_VALUE(value) \
+    _Generic((value), \
+        int: QUEUE_PRINT("%d", (value)), \
+        float: QUEUE_PRINT("%ff", (value)), \
+        char: QUEUE_PRINT("'%c'", (value)), \
+        char*: QUEUE_PRINT("\"%s\"", (value)), \
+        default: QUEUE_PRINT("NaN") \
+    )
+#endif /* QUEUE_PRINT_VALUE */
+
 #ifndef QUEUE_FREE_VALUE
 // Define it if values need to be freed
 #define QUEUE_FREE_VALUE(value) ((void)0)
 #endif /* QUEUE_FREE_VALUE */
 
-
 #define DLL_ASSERT QUEUE_ASSERT
 #define DLL_MALLOC QUEUE_MALLOC
 #define DLL_FREE QUEUE_FREE
 #define DLL_PRINT QUEUE_PRINT
+#define DLL_PRINT_VALUE(value) QUEUE_PRINT_VALUE(value)
 #define DLL_FREE_VALUE(value) QUEUE_FREE_VALUE(value)
 #include "../../linkedlist/src/dll.h"
 
@@ -49,7 +60,6 @@ Dynamic queue.
 #define queue_define(name, item_type) \
     dll_define(name##_inner_dll, item_type); \
     typedef struct name##_queue { \
-        name##_inner_dll *item_list; \
         name##_inner_dll *head; \
         name##_inner_dll *tail; \
     } name
@@ -62,8 +72,8 @@ Dynamic queue.
         QUEUE_ASSERT((queue) == NULL); \
         (queue) = QUEUE_MALLOC(sizeof(typeof(*(queue)))); \
         QUEUE_ASSERT((queue) != NULL && "Buy more RAM lol"); /* Tsoding */ \
-        (queue)->item_list = NULL; \
-        dll_init((queue)->item_list); \
+        (queue)->tail = NULL; \
+        (queue)->head = NULL; \
     } while (0)
 
 /*-----------------------------------------------------------------------------
@@ -73,22 +83,78 @@ Dynamic queue.
 #define queue_free(queue) \
     do { \
         if ((queue) == NULL) break; \
-        dll_free((queue)->item_list); \
+        dll_free((queue)->tail); \
+        (queue)->head = NULL; \
         QUEUE_FREE((queue)); \
         /*(queue) = NULL;*/ \
     } while (0)
 
 /*-----------------------------------------------------------------------------
+        access
+-----------------------------------------------------------------------------*/
+
+#define queue_empty(queue) \
+    /* Pour des questions de sécurité on fait un AND. Normalement, une seul 
+    condition suffit*/ \
+    ((queue)->tail == NULL && (queue->head) == NULL)
+
+/*-----------------------------------------------------------------------------
         editing
 -----------------------------------------------------------------------------*/
 
-// Append an item to a dynamic array
-#define queue_append(queue, item) \
+// Append a value
+#define queue_append(queue, value_) \
     do { \
-        dll_append((queue)->item_list, item); \
+        typeof((queue)->tail) new_tail = dll_get_new(typeof(*((queue)->tail)), value_); \
+        if ((queue)->tail == NULL) { \
+            (queue)->tail = new_tail; \
+            (queue)->head = new_tail; \
+            break; \
+        } \
+        (queue)->tail->prev = new_tail; \
+        new_tail->next = (queue)->tail; \
+        (queue)->tail = new_tail; \
     } while (0)
 
 #define queue_pop(queue) \
+    ({ \
+        QUEUE_ASSERT((queue)->head != NULL); \
+        typeof((queue)->head) new_head = (queue)->head->prev; \
+        typeof(*((queue)->head->value)) value_ = *((queue)->head->value); \
+        dll_disjoin((queue)->head); \
+        (queue)->head = new_head; \
+        if ((queue)->head == NULL) (queue)->tail = NULL; \
+        value_; \
+    })
 
+/*-----------------------------------------------------------------------------
+        loop
+-----------------------------------------------------------------------------*/
+
+#define queue_foreach(queue, item_name) \
+    dll_foreach_next((queue)->tail, item_name)
+
+/*-----------------------------------------------------------------------------
+        display
+-----------------------------------------------------------------------------*/
+
+#define queue_display(queue) \
+    do { \
+        if (queue_empty(queue)) { \
+            QUEUE_PRINT("[>\n"); \
+            break; \
+        } \
+        QUEUE_PRINT("["); \
+        queue_foreach(queue, current) { \
+            QUEUE_PRINT_VALUE(*(current->value)); \
+            QUEUE_PRINT(", "); \
+        } \
+        QUEUE_PRINT("\b\b>\n"); \
+    } while(0)
 
 #endif // QUEUE_H_
+
+/*
+TODO: to add to the API
+    - peek
+*/
