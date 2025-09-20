@@ -76,115 +76,31 @@ left < value <= right
 
 #ifdef BST_IMPLEMENTATION
 
-/*-----------------------------------------------------------------------------
-        constructor
------------------------------------------------------------------------------*/
-
-typedef struct BST_Node_inner
-{
-    struct BST_Node_inner *left;
-    BST_VALUE_TYPE value;
-    struct BST_Node_inner *right;
-} BST_Node;
-
-BST_DEF BST_Node* bst_new(BST_VALUE_TYPE value)
-{
-    BST_Node *new = BST_MALLOC(sizeof(BST_Node));
-    BST_ASSERT(new != NULL && "Buy more RAM lol"); // Tsoding
-    new->left = NULL;
-    new->value = value;
-    new->right = NULL;
-    return new;
-}
-
-/*-----------------------------------------------------------------------------
-        editing
------------------------------------------------------------------------------*/
-
-BST_DEF void bst_add_left_value(BST_Node *bst, BST_VALUE_TYPE value)
-{
-    BST_ASSERT(bst != NULL);
-    BST_ASSERT(BST_VALUE_LT(value, bst->value));
-    bst->left = bst_new(value);
-}
-
-BST_DEF void bst_add_right_value(BST_Node *bst, BST_VALUE_TYPE value)
-{
-    BST_ASSERT(bst != NULL);
-    BST_ASSERT(BST_VALUE_LE(bst->value, value));
-    bst->right = bst_new(value);
-}
-
-BST_DEF void bst_add_value(BST_Node *bst, BST_VALUE_TYPE value)
-{
-    BST_ASSERT(bst != NULL);
-    if (BST_VALUE_LT(value, bst->value)) bst_add_left_value(bst, value);
-    else bst_add_right_value(bst, value);
-}
-
-BST_DEF void bst_add_left(BST_Node *bst, BST_Node *left)
-{
-    BST_ASSERT(bst != NULL);
-    BST_ASSERT(left != NULL);
-    BST_ASSERT(BST_VALUE_LT(left->value, bst->value));
-    bst->left = left;
-}
-
-BST_DEF void bst_add_right(BST_Node *bst, BST_Node *right)
-{
-    BST_ASSERT(bst != NULL);
-    BST_ASSERT(right != NULL);
-    BST_ASSERT(BST_VALUE_LE(bst->value, right->value));
-    bst->right = right;
-}
-
-BST_DEF void bst_add(BST_Node *bst, BST_Node *other)
-{
-    BST_ASSERT(bst != NULL);
-    BST_ASSERT(other != NULL);
-    if (BST_VALUE_LT(other->value, bst->value)) bst_add_left(bst, other);
-    else bst_add_right(bst, other);
-}
-
-/*-----------------------------------------------------------------------------
-        ?
------------------------------------------------------------------------------*/
-
-// the trunk's height is 1
-BST_DEF size_t bst_height(BST_Node *bst)
-{
-    if (bst == NULL) return 0;
-    else {
-        return 1 + SIZE_T_MAX(bst_height(bst->left), bst_height(bst->right));
-    }
-}
-
-// Breadth-First Search <=> Parcours en largeur
-BST_DEF size_t bst_bfs(BST_Node *bst)
-{
-    
-}
-
-/*-----------------------------------------------------------------------------
-        memory related
------------------------------------------------------------------------------*/
-
-BST_DEF void bst_free(BST_Node **bst)
-{
-    if (*bst == NULL || bst == NULL) return;
-    bst_free(&(*bst)->left);
-    bst_free(&(*bst)->right);
-    BST_FREE_VALUE((*bst)->value);
-    BST_FREE(*bst);
-    *bst = NULL;
-}
-
-
+// here
 
 #endif // BST_IMPLEMENTATION
 
 #endif // BST_H_
 
+/*
+TODO: build a BST from a string
+    
+    Exemple:
+    ```
+    "5 --> 3, 7;"
+    "3 --> 1, 2;"
+    "7 --> 6, 8;"
+    ```
+    To get:
+    ```
+             5
+           /   \
+          /     \
+        3         7
+      /   \     /   \
+    1      2   6     8
+    ```
+*/
 
 /*
 Copyright © 2025 Elie Ruggiero

@@ -1,7 +1,6 @@
 /*
 Double Linked List.
 
-
 NOTE: Fonctionnalités clés pour comprendre le code suivant
     1. Fonctionnement d'une boucle for:
         ```
@@ -32,15 +31,13 @@ NOTE: Fonctionnalités clés pour comprendre le code suivant
 #ifndef DLL_H_
 #define DLL_H_
 
-/*-----------------------------------------------------------------------------
-        parameters & settings
------------------------------------------------------------------------------*/
-
-#include <stdio.h>
-
 #ifndef __GNUC__
 #error "DLL need GCC to work properly"
 #endif
+
+/*-----------------------------------------------------------------------------
+        parameters & settings
+-----------------------------------------------------------------------------*/
 
 #ifndef DLL_ASSERT
 #include <assert.h>
@@ -70,11 +67,11 @@ NOTE: Fonctionnalités clés pour comprendre le code suivant
 #ifndef DLL_PRINT_VALUE
 #define DLL_PRINT_VALUE(value) \
     _Generic((value), \
-        int: printf("%d", (value)), \
-        float: printf("%ff", (value)), \
-        char: printf("'%c'", (value)), \
-        char*: printf("\"%s\"", (value)), \
-        default: printf("%p", (void*)(value)) \
+        int: DLL_PRINT("%d", (value)), \
+        float: DLL_PRINT("%ff", (value)), \
+        char: DLL_PRINT("'%c'", (value)), \
+        char*: DLL_PRINT("\"%s\"", (value)), \
+        default: DLL_PRINT("%p", (void*)(value)) \
     )
 #endif /* DLL_PRINT_VALUE */
 
